@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { currentProfile } from '@/lib/supabase/server'
 import RegisterForm from '@/components/RegisterForm'
 import LogoutButton from '@/components/LogoutButton'
+import RowActions from '@/components/RowActions'
 
 const BRANCHES = ['Indira Gandhi', 'Chikongola', 'Makunganya']
 const fmt = iso => new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Dar_es_Salaam' })
@@ -58,9 +59,9 @@ export default async function Home({ searchParams }) {
         </form>
         <p className="msg">Total: {count ?? 0} {count > 200 && '(showing latest 200; the PDF contains all)'}</p>
         <div className="wrap"><table>
-          <thead><tr><th>Registration Date</th><th>Full Name</th><th>Country</th><th>Check-in</th><th>Check-out</th><th>Branch</th><th>User</th></tr></thead>
-          <tbody>{(rows || []).map(g => <tr key={g.id}><td>{fmt(g.registered_at)}</td><td>{g.full_name}</td><td>{g.country}</td><td>{d(g.check_in)}</td><td>{d(g.check_out)}</td><td>{g.branch}</td><td>{g.user_name}</td></tr>)}
-            {!rows?.length && <tr><td colSpan="7">No records found.</td></tr>}</tbody>
+          <thead><tr><th>Registration Date</th><th>Full Name</th><th>Country</th><th>Check-in</th><th>Check-out</th><th>Branch</th><th>User</th>{admin && <th>Actions</th>}</tr></thead>
+          <tbody>{(rows || []).map(g => <tr key={g.id}><td>{fmt(g.registered_at)}</td><td>{g.full_name}</td><td>{g.country}</td><td>{d(g.check_in)}</td><td>{d(g.check_out)}</td><td>{g.branch}</td><td>{g.user_name}</td>{admin && <td style={{ whiteSpace: 'nowrap' }}><RowActions g={g} /></td>}</tr>)}
+            {!rows?.length && <tr><td colSpan={admin ? 8 : 7}>No records found.</td></tr>}</tbody>
         </table></div>
       </div>
     </main>
