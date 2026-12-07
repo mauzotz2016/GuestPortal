@@ -11,3 +11,19 @@
 ## Permissions (enforced by the database via RLS)
 - User: sees and registers guests of their own branch only; cannot edit/delete; cannot download (/api/export is admin-only).
 - Admin: sees all branches, dashboard, PDF report for a date range, creates users.
+
+## Adding admins / users manually (Supabase SQL)
+```sql
+-- admin
+insert into profiles (id, full_name, role)
+select id, 'Full Name', 'admin' from auth.users where email = 'person@tiffanydiamondhotels.com'
+on conflict (id) do update set role = 'admin', branch = null;
+-- branch user
+insert into profiles (id, full_name, role, branch)
+select id, 'Reception Name', 'user', 'Chikongola' from auth.users where email = 'person@tiffanydiamondhotels.com';
+```
+Branch names must be exactly: Indira Gandhi, Chikongola, Makunganya.
+
+## Notes
+- Internal staff tool: not indexed by search engines (robots.txt + noindex). Turn off public sign-ups in Supabase > Authentication.
+- Admin download is a PDF report with company logo and ownership notice (lib/pdf.js).
